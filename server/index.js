@@ -383,7 +383,7 @@ server.registerTool(
     const probes = [];
     for (let monitor = 0; monitor < 4; monitor++) {
       try {
-        const file = await runControl("getWallpaper", monitorArgs(monitor), 3000);
+        const file = await runControl("getWallpaper", monitorArgs(monitor), { timeout: 3000 });
         if (file) current.push({ monitor, path: file });
         probes.push({ monitor, result: file ? "live" : "empty" });
       } catch (err) {
@@ -454,7 +454,7 @@ server.registerTool(
     const target = monitor ?? 0;
     let observed = "";
     try {
-      observed = await runControl("getWallpaper", monitorArgs(target), 3000);
+      observed = await runControl("getWallpaper", monitorArgs(target), { timeout: 3000 });
     } catch {
       // Failure to read back a path does not mean openWallpaper failed.
     }
