@@ -1,0 +1,45 @@
+{
+  "manifest_version": "0.3",
+  "name": "wallpaper-engine",
+  "display_name": "Wallpaper Engine",
+  "version": "0.1.3",
+  "description": "Let MCP clients browse, switch, tweak and build Wallpaper Engine wallpapers.",
+  "long_description": "Talks to Wallpaper Engine through its official command line. Your client can list your wallpapers, put one on screen, pause/mute, change a wallpaper's settings live, and create new HTML/CSS/JS web wallpapers (with sliders and color pickers) in your myprojects folder. It never edits Workshop or built-in wallpapers. Windows only, Wallpaper Engine must be running.",
+  "author": { "name": "Kimi" },
+  "repository": { "type": "git", "url": "https://github.com/dnrnr/wallpaper-engine-mcp" },
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"],
+      "env": { "WE_DIR": "${user_config.we_dir}" }
+    }
+  },
+  "user_config": {
+    "we_dir": {
+      "type": "directory",
+      "title": "Wallpaper Engine folder",
+      "description": "The folder with wallpaper64.exe. Leave as is unless Steam is installed somewhere else (it also checks your other Steam libraries).",
+      "required": false,
+      "default": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\wallpaper_engine"
+    }
+  },
+  "tools": [
+    { "name": "we_status", "description": "Install folder, wallpaper counts, what's on each monitor" },
+    { "name": "we_list_wallpapers", "description": "List/search your, Workshop and built-in wallpapers" },
+    { "name": "we_get_wallpaper", "description": "A wallpaper's project.json, properties and files" },
+    { "name": "we_set_wallpaper", "description": "Put a wallpaper on a monitor" },
+    { "name": "we_control", "description": "Pause, play, stop, mute, unmute, next, close, hide/show icons" },
+    { "name": "we_apply_properties", "description": "Change a running wallpaper's settings live" },
+    { "name": "we_create_web_wallpaper", "description": "Make a new HTML/CSS/JS wallpaper in myprojects" },
+    { "name": "we_write_project_file", "description": "Edit a file in one of your own projects" },
+    { "name": "we_read_project_file", "description": "Read a file from any installed wallpaper" }
+  ],
+  "keywords": ["wallpaper engine", "wallpaper", "desktop"],
+  "compatibility": {
+    "platforms": ["win32"],
+    "runtimes": { "node": ">=18.0.0" }
+  }
+}

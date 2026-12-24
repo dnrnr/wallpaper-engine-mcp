@@ -1,0 +1,11 @@
+README.md
+.gitignore
+*.mcpb
+LICENSE
+test/
+test-support/
+.github/
+eslint.config.js
+.editorconfig
+AGENTS.md
+CLAUDE.md

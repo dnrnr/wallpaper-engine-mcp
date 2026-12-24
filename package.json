@@ -1,0 +1,26 @@
+{
+  "name": "wallpaper-engine-mcp",
+  "version": "0.1.3",
+  "description": "MCP server for Wallpaper Engine",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/tools.test.mjs",
+    "lint": "eslint ."
+  },
+  "author": "Kimi",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/dnrnr/wallpaper-engine-mcp.git" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "eslint": "^10.16.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
