@@ -64,11 +64,11 @@ function env() {
   };
 }
 
-function runControl(command, args = [], timeout = 15000) {
+function runControl(command, args = [], { timeout = 15000, verbatim = false } = {}) {
   const { exe } = env();
   if (!exe) throw new Error("Found the Wallpaper Engine folder but not wallpaper64.exe / wallpaper32.exe in it.");
   return new Promise((resolve, reject) => {
-    execFile(exe, ["-control", command, ...args], { timeout, windowsHide: true }, (err, stdout, stderr) => {
+    execFile(exe, ["-control", command, ...args], { timeout, windowsHide: true, windowsVerbatimArguments: verbatim }, (err, stdout, stderr) => {
       if (err) {
         const out = String(stdout || "").trim();
         const detail = [String(stderr || "").trim(), err.killed ? `timed out after ${timeout}ms` : "", err.message].filter(Boolean).join(" | ");
@@ -357,7 +357,7 @@ function injectTags(html, { css, js }) {
 
 // ---------- server ----------
 
-const server = new McpServer({ name: "wallpaper-engine", version: "0.1.3" });
+const server = new McpServer({ name: "wallpaper-engine", version: "0.1.4" });
 const ok = (obj) => ({ content: [{ type: "text", text: typeof obj === "string" ? obj : JSON.stringify(obj, null, 2) }] });
 const fail = (e) => ({ isError: true, content: [{ type: "text", text: String(e.message || e) }] });
 const wrap = (fn) => async (args) => {
@@ -383,7 +383,7 @@ server.registerTool(
     const probes = [];
     for (let monitor = 0; monitor < 4; monitor++) {
       try {
-        const file = await runControl("getWallpaper", monitorArgs(monitor), 3000);
+        const file = await runControl("getWallpaper", monitorArgs(monitor), { timeout: 3000 });
         if (file) current.push({ monitor, path: file });
         probes.push({ monitor, result: file ? "live" : "empty" });
       } catch (err) {
@@ -454,7 +454,7 @@ server.registerTool(
     const target = monitor ?? 0;
     let observed = "";
     try {
-      observed = await runControl("getWallpaper", monitorArgs(target), 3000);
+      observed = await runControl("getWallpaper", monitorArgs(target), { timeout: 3000 });
     } catch {
       // Failure to read back a path does not mean openWallpaper failed.
     }
@@ -501,7 +501,8 @@ server.registerTool(
     const json = JSON.stringify(fixed);
     // The value is passed inside RAW~(...)~END, so it must not be able to close that wrapper early.
     if (/~END/i.test(json)) throw new Error('Property values may not contain "~END".');
-    await runControl("applyProperties", ["-properties", `RAW~(${json})~END`, ...monitorArgs(monitor)]);
+    // Wallpaper Engine wants the raw quotes. Node would escape them as \" on Windows, which it rejects with exit code 4.
+    await runControl("applyProperties", ["-properties", `RAW~(${json})~END`, ...monitorArgs(monitor)], { verbatim: true });
     // Keep the legacy field as an echo. The CLI has no property readback.
     return ok({ applied: fixed, commandSent: true, verified: false });
   })

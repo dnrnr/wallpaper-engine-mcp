@@ -1,6 +1,7 @@
 // End-to-end tests: start the real MCP server against a fake Wallpaper Engine
 // install and call tools the way a host does. No Wallpaper Engine required.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { after, before, test } from "node:test";
@@ -145,6 +146,29 @@ test("we_apply_properties leaves text alone and converts explicit hex", { skip: 
   assert.equal(res.json.commandSent, true);
   const command = install.controlArgs().find((line) => line.includes("applyProperties"));
   assert.ok(command?.includes("RAW~("));
+});
+
+test("we_apply_properties sends raw quotes on Windows", { skip: process.platform !== "win32" }, async () => {
+  // Wallpaper Engine reads RAW~(...)~END from the unparsed command line and exits 4 when the quotes are escaped as \\",
+  // so record the exact command line with a tiny compiled exe instead of parsed arguments.
+  const exe = path.join(install.root, "record command line.exe");
+  const log = path.join(install.root, "command-line.txt");
+  const source =
+    "public static class P { public static void Main() { System.IO.File.WriteAllText(" +
+    "System.Environment.GetEnvironmentVariable(\"WE_TEST_LOG\"), System.Environment.CommandLine); } }";
+  execFileSync("powershell.exe", ["-NoProfile", "-Command", "Add-Type -TypeDefinition $env:SRC -OutputAssembly $env:OUT -OutputType ConsoleApplication"], {
+    env: { ...process.env, SRC: source, OUT: exe },
+  });
+  const recorder = await McpClient.start({ env: { ...install.env, WE_EXE: exe, WE_TEST_LOG: log } });
+  try {
+    const res = await recorder.call("we_apply_properties", { properties: { accent: "#ff8800", label: 'a "b" c' }, monitor: 0 });
+    assert.equal(res.isError, false, res.text);
+    const line = fs.readFileSync(log, "utf8");
+    const expected = `-control applyProperties -properties RAW~(${JSON.stringify({ accent: "1 0.5333 0", label: 'a "b" c' })})~END -monitor 0`;
+    assert.ok(line.endsWith(expected), line);
+  } finally {
+    await recorder.close();
+  }
 });
 
 test("we_apply_properties refuses values that would break the command line", async () => {

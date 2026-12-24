@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "wallpaper-engine",
   "display_name": "Wallpaper Engine",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Let MCP clients browse, switch, tweak and build Wallpaper Engine wallpapers.",
   "long_description": "Talks to Wallpaper Engine through its official command line. Your client can list your wallpapers, put one on screen, pause/mute, change a wallpaper's settings live, and create new HTML/CSS/JS web wallpapers (with sliders and color pickers) in your myprojects folder. It never edits Workshop or built-in wallpapers. Windows only, Wallpaper Engine must be running.",
   "author": { "name": "Kimi" },
